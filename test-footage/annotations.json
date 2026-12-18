@@ -1,0 +1,54 @@
+{
+  "about": "Manual annotations of public-domain U.S. Marine Corps demonstration clips (DVIDS). Clips are downloaded for local testing only and are never committed or deployed. Turnaround windows were read from timestamped contact sheets by eye (resolution ≈0.25–0.33 s).",
+  "clips": [
+    {
+      "id": "squat-bodyweight",
+      "file": "DOD_104808637-1024x576-1769k.mp4",
+      "sha256": "02d3fee6c8af14c0a27a14cf12a46c157f79bdaec487a0dda674cdbd28963956",
+      "source": "https://www.dvidshub.net/video/548443/body-weight-squat (public domain)",
+      "exercise": "squat",
+      "view": "side",
+      "camera": "static, oblique ≈45° (between front and side), 1024×576, one person",
+      "expected": { "count": 5, "turnarounds": [[18.0, 18.9], [21.0, 21.7], [23.9, 24.7], [27.0, 27.7], [29.9, 30.7]] },
+      "notes": "Stands still talking 0.5–17 s, then 5 bodyweight squats."
+    },
+    {
+      "id": "squat-dumbbell",
+      "file": "DOD_104816910-1024x576-1769k.mp4",
+      "sha256": "3563ee6bdeeca3c6401b00a4ba15384ee5a28ed059ce7d03ddcde52355af3a3f",
+      "source": "https://www.dvidshub.net/video/549336/dumbbell-squat (public domain)",
+      "exercise": "squat",
+      "view": "side",
+      "camera": "static, ≈30° from front, 1024×576, one person",
+      "expected": { "count": 4, "turnarounds": [[27.8, 28.8], [30.8, 31.8], [34.3, 35.4], [37.8, 38.8]], "optional": [[8.2, 10.7]] },
+      "notes": "Front-rack dumbbell squats. 8–10.5 s is a squat-down to pick up the dumbbells: counting it is acceptable (it is a squat movement) and it is scored as optional."
+    },
+    {
+      "id": "curl-sandbag-split",
+      "file": "DOD_106194302-1024x576-1769k.mp4",
+      "sha256": "d102f8a6b75367ae23323b1063add9d5a14c12949523c5e3be6feec95ac6b3d4",
+      "source": "https://www.dvidshub.net/video/638453/sandbag-bicep-curl (public domain)",
+      "exercise": "curl",
+      "view": "front",
+      "camera": "split screen: the same person from the front (top pane) and ≈45° side (bottom pane); small subject; on-screen caption",
+      "expected": { "count": 3, "bilateral": true, "turnarounds": [[11.6, 12.7], [14.8, 16.2], [18.6, 20.0]] },
+      "notes": "Simultaneous two-arm sandbag curls. Two copies of the person are visible at once, so a competing-subject warning is expected. 6.5–8.5 s bending to pick up the bag is not a curl."
+    },
+    {
+      "id": "pushup-psa-edited",
+      "file": "DOD_100759035-720x406-800k.mp4",
+      "sha256": "6b880af97842a8f29310784d64f0920fb8865a30e93ad7f1ccf0a29fa1bbe55e",
+      "source": "https://www.dvidshub.net/video/283728/push-up-demonstration (public domain)",
+      "exercise": "pushup",
+      "view": "side",
+      "camera": "edited PSA: title cards, 12 hard cuts alternating side and front views, long keyframe interval (≈8 s)",
+      "scoredRanges": [[48.1, 65.9], [73.4, 85.0], [97.1, 107.6], [110.8, 123.2]],
+      "expected": {
+        "count": 11,
+        "turnarounds": [[49.1, 50.2], [52.2, 59.2], [60.8, 62.0], [63.8, 65.6], [74.5, 75.6], [77.3, 78.6], [97.7, 99.4], [101.0, 102.7], [116.0, 116.8], [117.7, 118.4], [119.2, 119.8]],
+        "mustNotCount": [[83.4, 85.2], [103.6, 104.9]]
+      },
+      "notes": "Only the side-view shots are scored. 84.0–84.8 s: push-up interrupted by a cut at its bottom (must not count). 103.9–104.6 s: hand lifted off the floor, not a push-up. 104.9–107.5 s: leg-lift form demonstrations."
+    }
+  ]
+}

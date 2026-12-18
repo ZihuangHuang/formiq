@@ -1,0 +1,64 @@
+# Build FormIQ and publish the static site to GitHub Pages.
+# The public address is written into app-config.json at build time, so the in-app
+# "分享给家人" QR code always points at the real deployment.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Copies the pinned MediaPipe WASM from node_modules and downloads the pose model
+      # once at build time; every file is checked against its SHA-256 before use.
+      - run: npm run setup:assets
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Build
+        run: npm run build
+      - name: Set the public share address
+        run: |
+          url="${{ steps.pages.outputs.base_url }}/"
+          case "$url" in https://*) ;; *) echo "Pages URL is not https: $url"; exit 1 ;; esac
+          printf '{\n  "canonicalUrl": "%s"\n}\n' "$url" > dist/app-config.json
+          cat dist/app-config.json
+      - name: Check the build contains no test footage
+        run: |
+          if find dist -iname '*.mp4' -o -iname '*.mov' -o -iname '*.webm' | grep -q .; then echo "video file in dist"; exit 1; fi
+          test -f dist/models/pose_landmarker_lite_f16_v1.task
+          test -f dist/vendor/mediapipe/1.4.0/vision_wasm_internal.wasm
+          test ! -e dist/harness.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

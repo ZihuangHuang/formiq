@@ -1,0 +1,13 @@
+node_modules/
+dist/
+public/vendor/
+public/models/
+test-footage/*.mp4
+test-footage/*.mov
+test-footage/*.webm
+test-results/
+playwright-report/
+*.log
+.DS_Store
+.env*
+test-artifacts/
