@@ -6,6 +6,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # Documentation and test evidence do not change the site.
+    paths-ignore: ['docs/**', '*.md', 'release/**', 'test-footage/**']
   workflow_dispatch:
 
 permissions:

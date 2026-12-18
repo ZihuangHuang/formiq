@@ -34,6 +34,8 @@ The real-video tests need the four public-domain clips; see [test-footage/README
 
 `dist/` is a fully static site that works from any sub-path (`base: './'`). Any HTTPS static host works.
 
+**Live:** https://zihuanghuang.github.io/formiq/ (QR code: [release/FormIQ-QR.png](release/FormIQ-QR.png); check it with `node scripts/verify-deploy.mjs https://zihuanghuang.github.io/formiq/`).
+
 This repository deploys to **GitHub Pages** through [.github/workflows/deploy.yml](.github/workflows/deploy.yml) on every push to `main`. The workflow:
 
 1. runs `npm ci`, `setup:assets`, typecheck, lint, unit tests and the build;

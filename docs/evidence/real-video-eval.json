@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-18T19:31:16.120Z",
+  "results": [
+    {
+      "id": "squat-bodyweight",
+      "exercise": "squat",
+      "view": "side",
+      "frames": 489,
+      "msPerFrame": 67.1,
+      "strategy": "sequential",
+      "expected": 5,
+      "counted": 5,
+      "truePositives": 5,
+      "missed": 0,
+      "falsePositives": [],
+      "optionalCounted": 0,
+      "forbiddenCounted": [],
+      "maxTurnErrorOutsideWindow": 0.10999999999999943,
+      "bilateral": 0,
+      "issues": [],
+      "cuts": 0,
+      "review": [],
+      "externalRequests": 0
+    },
+    {
+      "id": "squat-dumbbell",
+      "exercise": "squat",
+      "view": "side",
+      "frames": 614,
+      "msPerFrame": 67.7,
+      "strategy": "sequential",
+      "expected": 4,
+      "counted": 5,
+      "truePositives": 4,
+      "missed": 0,
+      "falsePositives": [],
+      "optionalCounted": 1,
+      "forbiddenCounted": [],
+      "maxTurnErrorOutsideWindow": 0,
+      "bilateral": 0,
+      "issues": [],
+      "cuts": 0,
+      "review": [],
+      "externalRequests": 0
+    },
+    {
+      "id": "curl-sandbag-split",
+      "exercise": "curl",
+      "view": "front",
+      "frames": 383,
+      "msPerFrame": 68.3,
+      "strategy": "sequential",
+      "expected": 3,
+      "counted": 3,
+      "truePositives": 3,
+      "missed": 0,
+      "falsePositives": [],
+      "optionalCounted": 0,
+      "forbiddenCounted": [],
+      "maxTurnErrorOutsideWindow": 0,
+      "bilateral": 3,
+      "issues": [
+        "competing"
+      ],
+      "cuts": 0,
+      "review": [],
+      "externalRequests": 0
+    },
+    {
+      "id": "pushup-psa-edited",
+      "exercise": "pushup",
+      "view": "side",
+      "frames": 1968,
+      "msPerFrame": 67,
+      "strategy": "sequential",
+      "expected": 11,
+      "counted": 11,
+      "truePositives": 11,
+      "missed": 0,
+      "falsePositives": [],
+      "optionalCounted": 0,
+      "forbiddenCounted": [],
+      "maxTurnErrorOutsideWindow": 0,
+      "bilateral": 0,
+      "issues": [
+        "subject-change"
+      ],
+      "cuts": 11,
+      "review": [
+        "partial@10.08-10.54",
+        "interrupted@13.88-16.08",
+        "interrupted@83.48-84.95",
+        "unlike-exercise@103.67-104.87",
+        "interrupted@109.61-110.68"
+      ],
+      "externalRequests": 0
+    }
+  ]
+}

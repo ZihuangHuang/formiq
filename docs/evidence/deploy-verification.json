@@ -1,0 +1,65 @@
+{
+  "url": "https://zihuanghuang.github.io/formiq/",
+  "checks": {
+    "page loads over HTTPS without sign-in": {
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "finalUrl": "https://zihuanghuang.github.io/formiq/"
+      }
+    },
+    "Chinese home screen on an English browser": {
+      "pass": true
+    },
+    "app-config canonicalUrl matches": {
+      "pass": true,
+      "detail": {
+        "canonicalUrl": "https://zihuanghuang.github.io/formiq/"
+      }
+    },
+    "model, WASM, worker files, manifest and icons are served": {
+      "pass": true,
+      "detail": {
+        "models/pose_landmarker_lite_f16_v1.task": 5777746,
+        "vendor/mediapipe/1.4.0/vision_wasm_internal.wasm": 14754812,
+        "vendor/mediapipe/1.4.0/vision_wasm_internal.js": 336883,
+        "manifest.webmanifest": 845,
+        "sw.js": 4160,
+        "icons/icon-192.png": 4123,
+        "icons/icon-512.png": 12072,
+        "icons/apple-touch-icon.png": 2623,
+        "LICENSES.txt": 1405775
+      }
+    },
+    "no third-party scripts": {
+      "pass": true,
+      "detail": [
+        "https://zihuanghuang.github.io/formiq/assets/index-BqeSYCP4.js"
+      ]
+    },
+    "saved QR image decodes to the public URL": {
+      "pass": true,
+      "detail": {
+        "decoded": "https://zihuanghuang.github.io/formiq/",
+        "image": "720x720",
+        "file": "FormIQ-QR.png"
+      }
+    },
+    "decoded URL opens in a second clean profile with empty history": {
+      "pass": true
+    },
+    "real clip analysed on the live site": {
+      "pass": true,
+      "detail": {
+        "headline": "识别到 5 次完整动作",
+        "seconds": 36
+      }
+    },
+    "no request left the site origin": {
+      "pass": true,
+      "detail": []
+    }
+  },
+  "external": [],
+  "at": "2026-12-18T19:43:18.678Z"
+}

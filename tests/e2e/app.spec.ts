@@ -129,6 +129,15 @@ test.describe('real video analysis', () => {
     await expect(page.locator('.rep-table tbody tr')).toHaveCount(5);
     await page.screenshot({ path: 'test-artifacts/shots/result-real-squat.png', fullPage: true });
 
+    // Summary image: generated locally, no video frames; saving downloads a PNG.
+    await page.getByRole('button', { name: '分享本次摘要' }).click();
+    await expect(page.getByRole('img', { name: '本次训练摘要图片预览' })).toBeVisible();
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '保存图片' }).click()]);
+    expect(dl.suggestedFilename()).toMatch(/\.png$/);
+    const head = (await import('node:fs')).readFileSync(await dl.path()).subarray(0, 8);
+    expect([...head]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+    await page.getByRole('dialog').getByRole('button', { name: '关闭' }).click();
+
     // Save with video.
     await page.getByRole('button', { name: '保存本次记录' }).click();
     await expect(page.getByRole('radio', { name: /仅保存数据/ })).toBeChecked();
