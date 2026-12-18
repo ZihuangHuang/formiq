@@ -81,5 +81,5 @@ try {
 } finally {
   await browser.close();
 }
-await writeFile(new URL('../deploy-verification.json', import.meta.url), JSON.stringify({ ...report, at: new Date().toISOString() }, null, 2));
+await writeFile(new URL('../docs/evidence/deploy-verification.latest.json', import.meta.url), JSON.stringify({ ...report, at: new Date().toISOString() }, null, 2));
 process.exit(Object.values(report.checks).every((c) => c.pass) ? 0 : 1);
