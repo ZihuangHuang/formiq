@@ -24,7 +24,7 @@
         "vendor/mediapipe/1.4.0/vision_wasm_internal.wasm": 14754812,
         "vendor/mediapipe/1.4.0/vision_wasm_internal.js": 336883,
         "manifest.webmanifest": 845,
-        "sw.js": 4160,
+        "sw.js": 4607,
         "icons/icon-192.png": 4123,
         "icons/icon-512.png": 12072,
         "icons/apple-touch-icon.png": 2623,
@@ -34,7 +34,7 @@
     "no third-party scripts": {
       "pass": true,
       "detail": [
-        "https://zihuanghuang.github.io/formiq/assets/index-BqeSYCP4.js"
+        "https://zihuanghuang.github.io/formiq/assets/index-8bFnmQW2.js"
       ]
     },
     "saved QR image decodes to the public URL": {
@@ -52,7 +52,7 @@
       "pass": true,
       "detail": {
         "headline": "识别到 5 次完整动作",
-        "seconds": 36
+        "seconds": 35
       }
     },
     "no request left the site origin": {
@@ -61,5 +61,5 @@
     }
   },
   "external": [],
-  "at": "2026-12-18T19:43:18.678Z"
+  "at": "2026-12-19T04:23:31.019Z"
 }

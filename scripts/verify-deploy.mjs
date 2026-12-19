@@ -34,7 +34,13 @@ try {
   const assets = ['models/pose_landmarker_lite_f16_v1.task', 'vendor/mediapipe/1.4.0/vision_wasm_internal.wasm', 'vendor/mediapipe/1.4.0/vision_wasm_internal.js',
     'manifest.webmanifest', 'sw.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'LICENSES.txt'];
   const sizes = {};
-  for (const a of assets) { const r = await page.request.get(new URL(a, url).href, { timeout: 120000 }); sizes[a] = r.status() === 200 ? (await r.body()).length : r.status(); }
+  // Fetched inside the page, as a phone would (byte counts are after gzip decoding).
+  for (const a of assets) {
+    sizes[a] = await page.evaluate(async (u) => {
+      const r = await fetch(u, { cache: 'no-store' });
+      return r.ok ? (await r.arrayBuffer()).byteLength : r.status;
+    }, new URL(a, url).href);
+  }
   ok('model, WASM, worker files, manifest and icons are served', Object.values(sizes).every((v) => typeof v === 'number' && v > 100), sizes);
   const worker = await page.evaluate(() => [...document.scripts].map((s) => s.src));
   ok('no third-party scripts', worker.every((s) => !s || s.startsWith(origin)), worker);
