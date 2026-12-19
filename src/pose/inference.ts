@@ -14,31 +14,68 @@ export interface LoadedAssets {
   model: Uint8Array;
 }
 
+/** No bytes for this long means the connection has stalled (common on slow cross-border links). */
+const STALL_MS = 25_000;
+const RETRY_DELAYS_MS = [1_500, 5_000];
+
+/**
+ * Download one runtime file with byte progress. A stalled or short download is retried
+ * automatically (twice); bytes from a failed attempt are taken back out of the progress.
+ */
 async function fetchWithProgress(url: string, expected: number, onBytes: (n: number) => void, signal?: AbortSignal): Promise<Uint8Array> {
-  const res = await fetch(url, { signal, cache: 'default' });
-  if (!res.ok) throw new Error(`load ${res.status} ${url}`);
-  const total = Number(res.headers.get('content-length')) || expected;
-  if (!res.body) {
-    const buf = new Uint8Array(await res.arrayBuffer());
-    onBytes(buf.byteLength);
-    return buf;
+  let lastErr: unknown = null;
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt - 1]));
+    if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+    let counted = 0;
+    try {
+      const buf = await fetchOnce(url, (n) => { counted += n; onBytes(n); }, signal);
+      if (buf.byteLength !== expected) throw new Error(`load: ${url} is ${buf.byteLength} bytes, expected ${expected}`);
+      return buf;
+    } catch (e) {
+      onBytes(-counted);
+      if (signal?.aborted) throw e;
+      lastErr = e;
+    }
   }
-  const reader = res.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    received += value.byteLength;
-    onBytes(value.byteLength);
+  // Always report a load failure (a stall surfaces as an abort), so the app offers 重试.
+  throw new Error(`load failed after ${RETRY_DELAYS_MS.length + 1} attempts: ${url}: ${String((lastErr as Error)?.message ?? lastErr)}`);
+}
+
+async function fetchOnce(url: string, onBytes: (n: number) => void, signal?: AbortSignal): Promise<Uint8Array> {
+  const ctl = new AbortController();
+  const onAbort = () => ctl.abort();
+  signal?.addEventListener('abort', onAbort, { once: true });
+  let timer = 0;
+  const arm = () => { clearTimeout(timer); timer = self.setTimeout(() => ctl.abort(), STALL_MS); };
+  try {
+    arm();
+    const res = await fetch(url, { signal: ctl.signal, cache: 'default' });
+    if (!res.ok) throw new Error(`load ${res.status} ${url}`);
+    if (!res.body) {
+      const buf = new Uint8Array(await res.arrayBuffer());
+      onBytes(buf.byteLength);
+      return buf;
+    }
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let received = 0;
+    for (;;) {
+      arm();
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.byteLength;
+      onBytes(value.byteLength);
+    }
+    const out = new Uint8Array(received);
+    let off = 0;
+    for (const c of chunks) { out.set(c, off); off += c.byteLength; }
+    return out;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
   }
-  // Content-Encoding may make the body larger than Content-Length; trust the bytes.
-  void total;
-  const out = new Uint8Array(received);
-  let off = 0;
-  for (const c of chunks) { out.set(c, off); off += c.byteLength; }
-  return out;
 }
 
 import { TOTAL_ASSET_BYTES } from './assets';
@@ -46,13 +83,12 @@ export { TOTAL_ASSET_BYTES };
 
 export async function loadAssets(base: string, onProgress: (loaded: number, total: number) => void, signal?: AbortSignal): Promise<LoadedAssets> {
   let loaded = 0;
-  const bump = (n: number) => { loaded += n; onProgress(Math.min(loaded, TOTAL_ASSET_BYTES), TOTAL_ASSET_BYTES); };
+  const bump = (n: number) => { loaded = Math.max(0, loaded + n); onProgress(Math.min(loaded, TOTAL_ASSET_BYTES), TOTAL_ASSET_BYTES); };
   const [loader, binary, model] = await Promise.all([
     fetchWithProgress(assetUrl(ASSETS.wasmLoader, base), ASSET_SIZES.wasmLoader, bump, signal),
     fetchWithProgress(assetUrl(ASSETS.wasmBinary, base), ASSET_SIZES.wasmBinary, bump, signal),
     fetchWithProgress(assetUrl(ASSETS.model, base), ASSET_SIZES.model, bump, signal),
   ]);
-  if (model.byteLength < 1_000_000) throw new Error('load: model file is incomplete');
   const loaderUrl = URL.createObjectURL(new Blob([loader as BlobPart], { type: 'text/javascript' }));
   const binaryUrl = URL.createObjectURL(new Blob([binary as BlobPart], { type: 'application/wasm' }));
   return { loaderUrl, binaryUrl, model };

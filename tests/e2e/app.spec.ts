@@ -235,7 +235,7 @@ test.describe('failure handling on real video', () => {
     await page.getByText('哑铃弯举').click();
     await page.getByText('看左右是否同步').click();
     await importClip(page, CURL);
-    await expect(page.getByText('分析工具没有下载完整，可能是网络不稳定。请连上网络后点「重试」。')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText(/分析工具没有下载完整，可能是网络不稳定。/)).toBeVisible({ timeout: 60_000 });
     block = false;
     await page.getByRole('button', { name: '重试' }).click();
     await waitForResult(page);
@@ -245,6 +245,27 @@ test.describe('failure handling on real video', () => {
     await expect(page.getByText('这个浏览器现在不能保存记录（可能是无痕模式）。当前结果仍可查看。')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('.stage-headline')).toHaveText(/识别到\s*3\s*次弯举/);
+  });
+
+  test('slow cross-border link: a stalled then cut-off model download recovers by itself', async ({ page }) => {
+    let calls = 0;
+    await page.route('**/models/*.task', async (route) => {
+      calls++;
+      if (calls === 1) return; // never answers: the app must give up after its stall timeout
+      if (calls === 2) {
+        const res = await route.fetch();
+        const body = await res.body();
+        return route.fulfill({ response: res, body: body.subarray(0, Math.floor(body.length / 3)) });
+      }
+      return route.continue();
+    });
+    await page.goto('./?engine=main');
+    await page.getByText('哑铃弯举').click();
+    await page.getByText('看左右是否同步').click();
+    await importClip(page, CURL);
+    await waitForResult(page);
+    await expect(page.locator('.stage-headline')).toHaveText(/识别到\s*3\s*次弯举/);
+    expect(calls).toBe(3);
   });
 
   test('a real clip analysed as the wrong exercise is not counted as that exercise', async ({ page }) => {

@@ -4,6 +4,8 @@
 const VERSION = __VERSION__;
 const SHELL = __SHELL__;
 const MODELS = __MODELS__;
+/** Exact byte size of each model/runtime file: a copy of any other size is never cached. */
+const MODEL_SIZES = __MODEL_SIZES__;
 const SHELL_CACHE = `formiq-shell-${VERSION}`;
 const MODEL_CACHE = 'formiq-models-v1';
 
@@ -44,15 +46,18 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       const cache = await caches.open(MODEL_CACHE);
       const hit = await cache.match(req, { ignoreSearch: true, ignoreVary: true });
-      if (hit) return hit;
+      if (hit) {
+        const len = Number(hit.headers.get('content-length'));
+        if (!len || len === MODEL_SIZES[rel]) return hit;
+        await cache.delete(req, { ignoreSearch: true, ignoreVary: true });
+      }
       const res = await fetch(req);
       if (res.ok && res.status === 200) {
         const copy = res.clone();
         // Store only when the whole body arrived (interrupted downloads are not cached).
         copy.arrayBuffer().then((buf) => {
-          const len = Number(res.headers.get('content-length'));
-          if (!len || len === buf.byteLength || res.headers.get('content-encoding')) {
-            return cache.put(req, new Response(buf, { status: 200, headers: res.headers }));
+          if (buf.byteLength === MODEL_SIZES[rel]) {
+            return cache.put(req, new Response(buf, { status: 200, headers: { 'content-type': res.headers.get('content-type') || 'application/octet-stream' } }));
           }
         }).catch(() => undefined);
       }

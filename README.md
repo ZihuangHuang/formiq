@@ -43,6 +43,13 @@ This repository deploys to **GitHub Pages** through [.github/workflows/deploy.ym
 3. checks that no video files are in the build;
 4. publishes.
 
+### Mainland China
+
+- `*.github.io` is usually reachable from mainland China but can be slow or blocked; this deployment has **not** been verified from there.
+- The runtime is gzipped by GitHub Pages: about 9.5 MB on first use. Stalled or cut-off downloads are retried automatically.
+- After one analysis the app is cached and works offline, so the home-screen app keeps working even when the site is unreachable.
+- A mainland host (for example object storage behind a domain with ICP filing) needs a paid account and a filed domain. The build works there unchanged: upload `dist/` and set `canonicalUrl`.
+
 ### Share link and QR code
 
 The in-app "分享给家人" sheet only shows a link and QR code when `app-config.json` holds a public `https://` address. It refuses localhost, LAN/IP addresses, `.local` and `.test` hosts, credentials, query strings and fragments. Until then it shows "上线后即可分享链接".

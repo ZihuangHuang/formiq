@@ -33,7 +33,8 @@ function serviceWorker(): Plugin {
       const sw = tpl
         .replace('__VERSION__', JSON.stringify(version))
         .replace('__SHELL__', JSON.stringify(['./', ...shell.filter((f) => f !== 'index.html')]))
-        .replace('__MODELS__', JSON.stringify(models));
+        .replace('__MODELS__', JSON.stringify(models))
+        .replace('__MODEL_SIZES__', JSON.stringify(Object.fromEntries(models.map((f) => [f, statSync(join(outDir, f)).size]))));
       writeFileSync(join(outDir, 'sw.js'), sw);
       writeFileSync(join(outDir, 'version.json'), JSON.stringify({ version }) + '\n');
     },

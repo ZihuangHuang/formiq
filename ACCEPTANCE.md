@@ -93,7 +93,9 @@ The clips are four public-domain U.S. Marine Corps demonstration videos from DVI
 | Before deployment the share sheet is disabled and shows "上线后即可分享链接"; non-public addresses are refused | PASS | e2e |
 | Public HTTPS URL loads without sign-in: **https://zihuanghuang.github.io/formiq/** | PASS | `deploy-verification.json` |
 | The saved QR image (`release/FormIQ-QR.png`) decodes to exactly that URL, which opens in a clean profile | PASS | `deploy-verification.json` |
-| Reachable from mainland China | UNTESTED | `*.github.io` is often reachable but sometimes slow or blocked there. Not verified from a mainland network |
+| Reachable from mainland China | UNTESTED | Not verified from a mainland network. Tried: itdog.cn (bot check; not bypassed), chinaz.com (refused this connection), check-host.net (Hong Kong only), ping.pe (no mainland nodes). `*.github.io` is often reachable there but sometimes slow or DNS-blocked |
+| First download size on this host | PASS | GitHub Pages gzips the runtime: about 9.5 MB transferred (WASM 4.2 MB, model 5.0 MB, app 0.2 MB); 21 MB once unpacked |
+| Slow or unstable link: a stalled download (no bytes for 25 s) or a cut-off download is retried automatically, twice | PASS | e2e "slow cross-border link"; a copy of the wrong size is never cached |
 
 ## Real devices
 
@@ -118,6 +120,7 @@ Do this once on the phone your father will use, before telling him it's ready.
 7. Turn on airplane mode, reopen the app, and analyse a clip. It should still work.
 8. 设置 → 试听 (Settings → test voice): a Mandarin voice reads the countdown. If it is silent, the phone has no Chinese voice installed.
 9. Add to the home screen (iPhone: Share → 添加到主屏幕) and open it from there.
+10. **On your dad's mainland network:** open the link on Wi-Fi and on mobile data and note whether it loads and how long the first analysis download takes. Then open it from the home screen in airplane mode.
 
 Record each result, including model and OS version, in the table above.
 
@@ -125,6 +128,7 @@ Record each result, including model and OS version, in the table above.
 
 - Real-video accuracy rests on 23 reps from 4 clips. Your father's own footage is the real test (checklist item 3).
 - Rotation metadata, phone cameras, WeChat and on-device speed are unverified until checklist items are done.
-- First use downloads about 21 MB (model and WASM). After that the app works offline.
+- First use downloads about 9.5 MB on GitHub Pages (21 MB unpacked). After one analysis the app works offline, which also covers days when `github.io` is unreachable from China.
+- Mainland China: no free host is guaranteed reachable there without ICP filing. If `github.io` proves unreliable on your dad's network, the static `dist/` can be moved to a mainland or Hong Kong host (most require a filed domain and a paid account) by updating `app-config.json`.
 - On iPhone, Safari may clear site data for sites not opened for a while. Adding to the home screen reduces this.
 - GitHub Pages reachability from mainland China is not guaranteed. The build is static and path-independent, so it can be re-hosted on any HTTPS host by updating `app-config.json`.
